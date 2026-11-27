@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CampusFlow">
+  <rect width="512" height="512" rx="112" fill="#24382d"/>
+  <circle cx="408" cy="92" r="118" fill="#237a57" opacity=".85"/>
+  <circle cx="116" cy="426" r="96" fill="#b7df91" opacity=".18"/>
+  <path d="M151 164c0-28 23-51 51-51h108c28 0 51 23 51 51v184c0 28-23 51-51 51H202c-28 0-51-23-51-51V164Z" fill="#edf3ee"/>
+  <path d="M206 202h100M206 256h100M206 310h66" stroke="#237a57" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="174" cy="202" r="10" fill="#24382d"/>
+  <circle cx="174" cy="256" r="10" fill="#24382d"/>
+  <circle cx="174" cy="310" r="10" fill="#24382d"/>
+</svg>
