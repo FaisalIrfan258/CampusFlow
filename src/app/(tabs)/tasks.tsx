@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { LogOut, Plus, Search } from 'lucide-react-native';
+import { KeyRound, LogOut, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
@@ -53,6 +53,13 @@ export default function TasksScreen() {
           </Text>
         </View>
         <View className="flex-row gap-2">
+          <Pressable
+            accessibilityLabel="Change password"
+            className="h-12 w-12 items-center justify-center rounded-[18px] bg-white"
+            onPress={() => router.push('/change-password')}
+          >
+            <KeyRound color={colors.brand[800]} size={20} />
+          </Pressable>
           <Pressable
             accessibilityLabel="Sign out"
             className="h-12 w-12 items-center justify-center rounded-[18px] bg-white"

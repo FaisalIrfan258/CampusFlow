@@ -48,6 +48,10 @@ export default function SignInScreen() {
       setMessage('Enter your full name.');
       return;
     }
+    if (mode === 'signUp' && password.length < 8) {
+      setMessage('Use at least 8 characters for your password.');
+      return;
+    }
     const result =
       mode === 'signIn'
         ? await supabase.auth.signInWithPassword({ email, password })
@@ -146,7 +150,10 @@ export default function SignInScreen() {
           </Text>
         ) : null}
         {mode === 'signIn' ? (
-          <Link className="mb-4 self-end font-bold text-sm text-brand-700" href="/(auth)/forgot-password">
+          <Link
+            className="mb-4 self-end font-bold text-sm text-brand-700"
+            href="/(auth)/forgot-password"
+          >
             Forgot password?
           </Link>
         ) : null}

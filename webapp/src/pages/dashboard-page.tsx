@@ -4,6 +4,7 @@ import { AddTaskButton } from '@/components/add-task-button';
 import { OverviewCard } from '@/components/overview-card';
 import { TaskCard } from '@/components/task-card';
 import type { AppRoute } from '@/hooks/use-route';
+import { useAuth } from '@/hooks/use-auth';
 import { useTaskStore } from '@/store/remote-tasks';
 import { formatToday } from '@/utils/date';
 
@@ -12,6 +13,11 @@ interface DashboardPageProps {
 }
 
 export function DashboardPage({ navigate }: DashboardPageProps) {
+  const { session } = useAuth();
+  const firstName =
+    typeof session?.user.user_metadata.full_name === 'string'
+      ? session.user.user_metadata.full_name.trim().split(/\s+/)[0]
+      : 'Student';
   const tasks = useTaskStore((state) => state.tasks);
   const toggleTask = useTaskStore((state) => state.toggleTask);
   const completed = tasks.filter((task) => task.completed).length;
@@ -28,11 +34,11 @@ export function DashboardPage({ navigate }: DashboardPageProps) {
       <header className="page-header dashboard-header">
         <div>
           <span className="eyebrow">{formatToday()}</span>
-          <h1>Hey, Alex.</h1>
+          <h1>Hey, {firstName}.</h1>
           <p>Here’s the clearest path through your week.</p>
         </div>
-        <div className="avatar" aria-label="Alex Carter profile">
-          AC
+        <div className="avatar" aria-label={`${firstName} profile`}>
+          {firstName.slice(0, 2).toUpperCase()}
         </div>
       </header>
 

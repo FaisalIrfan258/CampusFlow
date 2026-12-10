@@ -62,6 +62,13 @@ export function AppShell({ children, navigate, route }: AppShellProps) {
           <p>{session?.user.email}</p>
           <button
             className="text-button"
+            onClick={() => navigate('change-password')}
+            type="button"
+          >
+            Change password
+          </button>
+          <button
+            className="text-button"
             onClick={() => void signOut()}
             type="button"
           >

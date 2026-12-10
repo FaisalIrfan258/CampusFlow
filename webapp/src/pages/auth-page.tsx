@@ -1,11 +1,12 @@
-import { LockKeyhole, Mail } from 'lucide-react';
+import { LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { supabase, supabaseConfigurationError } from '@/lib/supabase';
 
 export function AuthPage() {
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
+  const [mode, setMode] = useState<'forgot' | 'signIn' | 'signUp'>('signIn');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -17,17 +18,47 @@ export function AuthPage() {
       setMessage(supabaseConfigurationError ?? 'Supabase is not configured.');
       return;
     }
-    if (!email.includes('@') || password.length < 6) {
+    if (!email.includes('@')) {
+      setMessage('Enter a valid email address.');
+      return;
+    }
+    if (mode === 'forgot') {
+      setBusy(true);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      });
+      setBusy(false);
       setMessage(
-        'Enter a valid email and a password of at least 6 characters.',
+        error
+          ? error.message
+          : 'If an account exists, a reset link is on its way.',
       );
+      return;
+    }
+    if (
+      (mode === 'signIn' && password.length < 6) ||
+      (mode === 'signUp' && password.length < 8)
+    ) {
+      setMessage(
+        mode === 'signUp'
+          ? 'Use a password of at least 8 characters.'
+          : 'Enter your password.',
+      );
+      return;
+    }
+    if (mode === 'signUp' && name.trim().length < 2) {
+      setMessage('Enter your full name.');
       return;
     }
     setBusy(true);
     const result =
       mode === 'signIn'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name.trim() } },
+          });
     setBusy(false);
     if (result.error) {
       setMessage(result.error.message);
@@ -41,8 +72,31 @@ export function AuthPage() {
       <form className="auth-card" onSubmit={submit}>
         <span className="brand-mark">CF</span>
         <span className="eyebrow">CampusFlow</span>
-        <h1>{mode === 'signIn' ? 'Welcome back.' : 'Create your space.'}</h1>
-        <p>Your deadlines follow you securely across CampusFlow devices.</p>
+        <h1>
+          {mode === 'signIn'
+            ? 'Welcome back.'
+            : mode === 'signUp'
+              ? 'Create your space.'
+              : 'Reset your password.'}
+        </h1>
+        <p>
+          {mode === 'forgot'
+            ? 'We’ll email you a secure link to choose a new password.'
+            : 'Your deadlines follow you securely across CampusFlow devices.'}
+        </p>
+        {mode === 'signUp' ? (
+          <label>
+            <span>Full name</span>
+            <div>
+              <UserRound size={18} />
+              <input
+                autoComplete="name"
+                onChange={(event) => setName(event.target.value)}
+                value={name}
+              />
+            </div>
+          </label>
+        ) : null}
         <label>
           <span>Email address</span>
           <div>
@@ -55,21 +109,35 @@ export function AuthPage() {
             />
           </div>
         </label>
-        <label>
-          <span>Password</span>
-          <div>
-            <LockKeyhole size={18} />
-            <input
-              autoComplete={
-                mode === 'signIn' ? 'current-password' : 'new-password'
-              }
-              minLength={6}
-              onChange={(event) => setPassword(event.target.value)}
-              type="password"
-              value={password}
-            />
-          </div>
-        </label>
+        {mode !== 'forgot' ? (
+          <label>
+            <span>Password</span>
+            <div>
+              <LockKeyhole size={18} />
+              <input
+                autoComplete={
+                  mode === 'signIn' ? 'current-password' : 'new-password'
+                }
+                minLength={8}
+                onChange={(event) => setPassword(event.target.value)}
+                type="password"
+                value={password}
+              />
+            </div>
+          </label>
+        ) : null}
+        {mode === 'signIn' ? (
+          <button
+            className="text-button auth-forgot"
+            onClick={() => {
+              setMessage('');
+              setMode('forgot');
+            }}
+            type="button"
+          >
+            Forgot password?
+          </button>
+        ) : null}
         {message ? (
           <div className="auth-message" role="status">
             {message}
@@ -78,9 +146,11 @@ export function AuthPage() {
         <button className="primary-button" disabled={busy} type="submit">
           {busy
             ? 'Please wait…'
-            : mode === 'signIn'
-              ? 'Sign in'
-              : 'Create account'}
+            : mode === 'forgot'
+              ? 'Send reset link'
+              : mode === 'signIn'
+                ? 'Sign in'
+                : 'Create account'}
         </button>
         <button
           className="text-button auth-switch"
@@ -92,7 +162,9 @@ export function AuthPage() {
         >
           {mode === 'signIn'
             ? 'New here? Create an account'
-            : 'Already registered? Sign in'}
+            : mode === 'signUp'
+              ? 'Already registered? Sign in'
+              : 'Back to sign in'}
         </button>
       </form>
     </main>

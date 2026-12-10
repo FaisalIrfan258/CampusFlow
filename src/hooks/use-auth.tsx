@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import type { PropsWithChildren } from 'react';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -20,15 +21,44 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!supabase) {
       return;
     }
-    void supabase.auth.getSession().then(({ data }) => {
+    const client = supabase;
+    void client.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setIsLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = client.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setIsLoading(false);
     });
-    return () => data.subscription.unsubscribe();
+    const handleUrl = async (url: string) => {
+      const parsed = Linking.parse(url);
+      const code =
+        typeof parsed.queryParams?.code === 'string'
+          ? parsed.queryParams.code
+          : null;
+      if (code) {
+        await client.auth.exchangeCodeForSession(code);
+        return;
+      }
+      const params = new URLSearchParams(url.split('#')[1] ?? '');
+      const accessToken = params.get('access_token');
+      const refreshToken = params.get('refresh_token');
+      if (accessToken && refreshToken)
+        await client.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+    };
+    void Linking.getInitialURL().then((url) => {
+      if (url) void handleUrl(url);
+    });
+    const linkSubscription = Linking.addEventListener('url', ({ url }) => {
+      void handleUrl(url);
+    });
+    return () => {
+      data.subscription.unsubscribe();
+      linkSubscription.remove();
+    };
   }, []);
 
   const value = useMemo<AuthContextValue>(

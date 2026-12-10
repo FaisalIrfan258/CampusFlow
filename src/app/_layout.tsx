@@ -19,11 +19,13 @@ function AppNavigator() {
   if (isLoading) return null;
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+      <Stack.Screen name="(auth)" />
       <Stack.Protected guard={Boolean(session)} redirectTo="/sign-in">
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="change-password"
+          options={{ animation: 'slide_from_bottom', presentation: 'modal' }}
+        />
         <Stack.Screen
           name="add-task"
           options={{ animation: 'slide_from_bottom', presentation: 'modal' }}

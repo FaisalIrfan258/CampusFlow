@@ -8,8 +8,14 @@ import { TaskCard } from '@/components/features/task-card';
 import { Screen } from '@/components/ui/screen';
 import { colors } from '@/constants/theme';
 import { useTasksStore } from '@/store/remote-tasks.store';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function DashboardScreen() {
+  const { session } = useAuth();
+  const firstName =
+    typeof session?.user.user_metadata.full_name === 'string'
+      ? session.user.user_metadata.full_name.trim().split(/\s+/)[0]
+      : 'Student';
   const tasks = useTasksStore((state) => state.tasks);
   const toggleTask = useTasksStore((state) => state.toggleTask);
   const completedCount = tasks.filter((task) => task.completed).length;
@@ -50,11 +56,13 @@ export default function DashboardScreen() {
             {dateLabel}
           </Text>
           <Text className="mt-2 font-extrabold text-[32px] leading-9 text-brand-900">
-            Hey, Alex.
+            Hey, {firstName}.
           </Text>
         </View>
         <View className="h-12 w-12 items-center justify-center rounded-[18px] bg-brand-900">
-          <Text className="font-bold text-sm text-white">AC</Text>
+          <Text className="font-bold text-sm text-white">
+            {firstName.slice(0, 2).toUpperCase()}
+          </Text>
         </View>
       </View>
 
