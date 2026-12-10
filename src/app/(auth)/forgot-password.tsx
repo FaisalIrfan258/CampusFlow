@@ -1,10 +1,10 @@
-import * as Linking from 'expo-linking';
 import { Link } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { authCallbackUrl } from '@/constants/auth';
 import { colors } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 
@@ -19,7 +19,7 @@ export default function ForgotPasswordScreen() {
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: Linking.createURL('/reset-password'),
+      redirectTo: authCallbackUrl,
     });
     setBusy(false);
     setMessage(

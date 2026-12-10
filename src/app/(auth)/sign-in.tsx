@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
+import { authCallbackUrl } from '@/constants/auth';
 import { colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { supabase, supabaseConfigurationError } from '@/lib/supabase';
@@ -58,7 +59,10 @@ export default function SignInScreen() {
         : await supabase.auth.signUp({
             email,
             password,
-            options: { data: { full_name: name.trim() } },
+            options: {
+              data: { full_name: name.trim() },
+              emailRedirectTo: authCallbackUrl,
+            },
           });
     if (result.error) {
       setMessage(result.error.message);

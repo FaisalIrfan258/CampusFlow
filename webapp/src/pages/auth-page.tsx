@@ -2,6 +2,7 @@ import { LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
+import { authCallbackUrl } from '@/constants/auth';
 import { supabase, supabaseConfigurationError } from '@/lib/supabase';
 
 export function AuthPage() {
@@ -25,7 +26,7 @@ export function AuthPage() {
     if (mode === 'forgot') {
       setBusy(true);
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin,
+        redirectTo: authCallbackUrl,
       });
       setBusy(false);
       setMessage(
@@ -57,7 +58,10 @@ export function AuthPage() {
         : await supabase.auth.signUp({
             email,
             password,
-            options: { data: { full_name: name.trim() } },
+            options: {
+              data: { full_name: name.trim() },
+              emailRedirectTo: authCallbackUrl,
+            },
           });
     setBusy(false);
     if (result.error) {

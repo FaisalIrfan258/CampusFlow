@@ -183,7 +183,7 @@ No cloud project was created and no remote migration was executed.
 4. Apply them in timestamp order with your team's approved Supabase CLI or Dashboard workflow.
 5. Verify that RLS is enabled for `profiles`, `tasks`, and `reminders`, and test with two separate users.
 6. After applying the schema, regenerate `src/types/database.types.ts` from Supabase so it remains the database source of truth.
-7. In **Authentication → URL Configuration**, add password-recovery redirects for `campusflow://reset-password`, `http://localhost:5173/**`, and your deployed PWA URL. For Expo Go testing, also add the exact `exp://.../--/reset-password` URL produced by your current development server.
+7. In **Authentication → URL Configuration**, set the Site URL to `https://campussfloww.vercel.app/` and add it to **Redirect URLs**. CampusFlow uses this deployed PWA as the canonical callback for signup confirmation and password recovery on web, Android, and iPhone.
 
 The initial policies allow authenticated users to access only their own records. Collaboration permissions are deliberately absent until the sharing sprint.
 
