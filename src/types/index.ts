@@ -7,6 +7,7 @@ export type {
   PlannerTaskCategory,
   PlannerTaskGroup,
   PlannerTaskPriority,
+  PlannerTaskUpdate,
   Reminder,
   Task,
   TaskPriority,

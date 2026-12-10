@@ -1,15 +1,15 @@
 # CampusFlow
 
-CampusFlow is Team C's student planner for an Agile Project Management university course. The current app provides a dashboard, local task creation and completion, reusable UI components, and typed Supabase foundations for later backend work. Authentication, notifications, sharing, and cloud synchronization are intentionally out of scope.
+CampusFlow is Team C's student planner for an Agile Project Management university course. The Expo app and responsive PWA include email/password authentication and user-owned task storage through Supabase. Notifications, sharing, and offline synchronization remain out of scope.
 
 ## Technology
 
 - Expo SDK 58, React Native, TypeScript, and Expo Router
 - NativeWind 4 with Tailwind CSS 3
 - Supabase PostgreSQL and Auth client
-- TanStack React Query for future server state and Zustand for local task state
+- TanStack React Query for Supabase server state and Zustand for UI preferences
 - React Hook Form, Zod, and `@hookform/resolvers`
-- Expo SQLite-backed device persistence for tasks and preferences
+- Expo SQLite dependency for future offline synchronization
 - Lucide React Native icons
 - ESLint, Prettier, Jest, and React Native Testing Library
 
@@ -20,7 +20,7 @@ The project uses Expo SDK 58. Android testers can install an SDK 58-compatible E
 - Node.js LTS and npm
 - Expo Go on a device, or Android Studio for an Android emulator
 - macOS with Xcode for an iOS Simulator
-- A Supabase project when backend work begins
+- A Supabase project for authentication and task storage
 
 ## Setup
 
@@ -31,7 +31,7 @@ copy .env.example .env
 npm start
 ```
 
-On macOS/Linux, replace `copy` with `cp`. The app starts without Supabase credentials; backend calls should check the exported `supabase` client before use.
+On macOS/Linux, replace `copy` with `cp`. Missing Supabase credentials produce a clear setup message on the authentication screen.
 
 ## Environment variables
 
@@ -57,12 +57,13 @@ From `npm start`, press `a` for Android, `i` for iOS on macOS, or `w` for web. N
 
 ## Progressive web app
 
-The standalone responsive PWA lives in `webapp/`. It mirrors the current CampusFlow foundation: welcome, dashboard, task list, task completion, search and category filters, task creation, and the custom date/time deadline picker. Task data is stored only in that browser through `localStorage`; the existing Supabase setup is preserved for a later database migration.
+The standalone responsive PWA lives in `webapp/`. It mirrors mobile authentication, dashboard, task list, task details, editing, deletion, search, filters, and the custom deadline picker. Tasks are stored in Supabase and scoped to the signed-in user by Row Level Security.
 
 Run it from the repository root:
 
 ```bash
 npm install --prefix webapp
+copy webapp\.env.example webapp\.env
 npm run webapp:dev
 ```
 
@@ -77,7 +78,7 @@ npm run webapp:build
 npm run webapp:preview
 ```
 
-The production output is written to `webapp/dist/`. On supported desktop and Android browsers, use the in-app **Install app** action or the browser install menu. On iPhone/iPad, open the deployed HTTPS site in Safari and choose **Share → Add to Home Screen**. Offline app-shell loading becomes available after the production PWA has been opened once; task data remains local to each browser/device.
+The production output is written to `webapp/dist/`. On supported desktop and Android browsers, use the in-app **Install app** action or the browser install menu. On iPhone/iPad, open the deployed HTTPS site in Safari and choose **Share → Add to Home Screen**. The app shell can load offline after the first visit, but task operations require a network connection until offline synchronization is implemented.
 
 On the first mobile visit, CampusFlow shows a one-time install guide. Android exposes the browser's native install action when it is available. iPhone displays the required Safari Share and Add to Home Screen steps because iOS does not allow websites to open a native installation prompt programmatically.
 
@@ -134,7 +135,7 @@ npx expo install --check
 ```text
 src/
   app/                    Expo Router routes and layouts
-    (auth)/               Future authentication flow
+    (auth)/               Email/password authentication
     (tabs)/               Dashboard and Tasks
   components/
     ui/                   Small reusable UI primitives
@@ -145,16 +146,16 @@ src/
   types/                  All shared domain and database types
   services/               Cross-feature service adapters
   hooks/                  Shared hooks
-  store/                  Persistent Zustand task and preference state
-  lib/                    Supabase client and local-storage adapter
+  store/                  React Query-backed tasks and UI preferences
+  lib/                    Supabase client and preference storage adapter
   constants/              Theme and app-wide constants
   utils/                  Pure utility functions
   assets/                 Feature-consumed assets
 supabase/migrations/      Reviewed SQL migrations (not run automatically)
 webapp/                   Standalone Vite/React progressive web app
   src/components/         Reusable web UI and PWA controls
-  src/pages/              Welcome, Dashboard, Tasks, and Add Task views
-  src/store/              Browser-local Zustand task persistence
+  src/pages/              Authentication, Dashboard, Tasks, and editor views
+  src/store/              React Query-backed Supabase task access
   public/                 PWA icon and static assets
 ```
 
@@ -166,8 +167,8 @@ Native app icons remain in the root `assets/` directory because `app.json` resol
 - Keep route files thin. Put feature behavior in `src/features/<feature>/` and reusable primitives in `src/components/`.
 - Put every shared domain interface, type alias, enum-like union, and generated database type in `src/types/`; export it from `src/types/index.ts`.
 - Use `import type` when an import is erased at runtime. Avoid `any` and unchecked assertions.
-- Tasks and preferences currently persist locally through Zustand and `expo-sqlite/kv-store`. Keep remote server state in React Query when cloud sync is introduced.
-- Keep persistence access behind `src/lib/local-storage.ts` so the storage implementation can evolve without coupling route components to SQLite.
+- Tasks are server state and remain in React Query/Supabase rather than Zustand. Device storage is used only for the authentication session and small UI preferences.
+- Offline task synchronization is not implemented. Do not introduce a second local task source of truth without a conflict strategy.
 - Access Supabase through `src/lib/supabase.ts`. Never instantiate feature-specific clients.
 - Add schema changes as new timestamped migrations. Do not edit a migration already applied by teammates.
 - Keep feature branches focused so auth, tasks, calendar, reminders, and sharing can progress independently.
@@ -178,8 +179,8 @@ No cloud project was created and no remote migration was executed.
 
 1. Create or select a Supabase project.
 2. Copy `.env.example` to `.env` and add the project URL and publishable key.
-3. Review `supabase/migrations/202611120001_initial_schema.sql`.
-4. Apply it with your team's approved Supabase CLI or Dashboard workflow.
+3. Review both SQL files in `supabase/migrations/`.
+4. Apply them in timestamp order with your team's approved Supabase CLI or Dashboard workflow.
 5. Verify that RLS is enabled for `profiles`, `tasks`, and `reminders`, and test with two separate users.
 6. After applying the schema, regenerate `src/types/database.types.ts` from Supabase so it remains the database source of truth.
 
@@ -187,11 +188,10 @@ The initial policies allow authenticated users to access only their own records.
 
 ## Suggested Sprint 2 backlog
 
-1. Implement Supabase email/password authentication and session-aware routing.
-2. Create profile bootstrap logic after sign-up.
-3. Add task editing and deletion with confirmation and validation.
-4. Design the later local-to-Supabase synchronization and conflict strategy before connecting task mutations.
-5. Add unit and integration tests for auth guards and task forms.
-6. Agree on calendar event mapping and reminder behavior before notifications are introduced.
+1. Add auth-guard and task-mutation integration tests against a Supabase test project.
+2. Add user-facing retry states for temporary network failures.
+3. Add password reset and account deletion flows.
+4. Design offline synchronization and conflict handling before caching mutations locally.
+5. Agree on reminder behavior and permissions before notifications are introduced.
 
 Offline synchronization and task sharing should remain separate later-sprint epics.

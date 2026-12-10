@@ -22,6 +22,8 @@ export interface PlannerTask {
 
 export type NewPlannerTask = Omit<PlannerTask, 'completed' | 'group' | 'id'>;
 
+export type PlannerTaskUpdate = Partial<NewPlannerTask>;
+
 export interface Task {
   completedAt: string | null;
   createdAt: string;

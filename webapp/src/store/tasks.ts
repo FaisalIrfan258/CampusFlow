@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { NewPlannerTask, PlannerTask } from '@/types/task';
+import type {
+  NewPlannerTask,
+  PlannerTask,
+  PlannerTaskUpdate,
+} from '@/types/task';
 import { getLocalDateKey } from '@/utils/date';
 
 const initialTasks: PlannerTask[] = [
@@ -48,8 +52,10 @@ const initialTasks: PlannerTask[] = [
 
 interface TaskStore {
   addTask: (task: NewPlannerTask) => void;
+  deleteTask: (id: string) => void;
   tasks: PlannerTask[];
   toggleTask: (id: string) => void;
+  updateTask: (id: string, updates: PlannerTaskUpdate) => void;
 }
 
 function isDueToday(task: NewPlannerTask) {
@@ -74,11 +80,26 @@ export const useTaskStore = create<TaskStore>()(
             ...state.tasks,
           ],
         })),
+      deleteTask: (id) =>
+        set((state) => ({
+          tasks: state.tasks.filter((task) => task.id !== id),
+        })),
       toggleTask: (id) =>
         set((state) => ({
           tasks: state.tasks.map((task) =>
             task.id === id ? { ...task, completed: !task.completed } : task,
           ),
+        })),
+      updateTask: (id, updates) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) => {
+            if (task.id !== id) return task;
+            const updatedTask = { ...task, ...updates };
+            return {
+              ...updatedTask,
+              group: isDueToday(updatedTask) ? 'Today' : 'Up next',
+            };
+          }),
         })),
     }),
     {

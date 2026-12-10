@@ -1,5 +1,5 @@
-import { Link } from 'expo-router';
-import { CalendarDays, Check, ChevronRight } from 'lucide-react-native';
+import { Link, router } from 'expo-router';
+import { CalendarDays, Check } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { AddTaskButton } from '@/components/features/add-task-button';
@@ -7,7 +7,7 @@ import { DashboardOverviewCard } from '@/components/features/dashboard-overview-
 import { TaskCard } from '@/components/features/task-card';
 import { Screen } from '@/components/ui/screen';
 import { colors } from '@/constants/theme';
-import { useTasksStore } from '@/store/tasks.store';
+import { useTasksStore } from '@/store/remote-tasks.store';
 
 export default function DashboardScreen() {
   const tasks = useTasksStore((state) => state.tasks);
@@ -34,13 +34,20 @@ export default function DashboardScreen() {
       tint: '#e8e2f4',
     },
   ];
+  const dateLabel = new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    weekday: 'long',
+  })
+    .format(new Date())
+    .toUpperCase();
 
   return (
     <Screen>
       <View className="mb-7 flex-row items-center justify-between">
         <View>
           <Text className="font-semibold text-xs uppercase tracking-[2px] text-brand-700">
-            Sunday · Nov 15
+            {dateLabel}
           </Text>
           <Text className="mt-2 font-extrabold text-[32px] leading-9 text-brand-900">
             Hey, Alex.
@@ -87,16 +94,22 @@ export default function DashboardScreen() {
           </Text>
         </View>
         <Link href="/(tabs)/tasks" asChild>
-          <Pressable className="flex-row items-center gap-1 py-1">
+          <Pressable className="py-1">
             <Text className="font-bold text-xs text-brand-700">See all</Text>
-            <ChevronRight color={colors.brand[700]} size={15} />
           </Pressable>
         </Link>
       </View>
 
       {todayTasks.length > 0 ? (
         todayTasks.map((task) => (
-          <TaskCard key={task.id} onToggle={toggleTask} task={task} />
+          <TaskCard
+            key={task.id}
+            onOpen={(id) =>
+              router.push({ pathname: '/task/[id]', params: { id } })
+            }
+            onToggle={toggleTask}
+            task={task}
+          />
         ))
       ) : (
         <View className="mb-3 items-center rounded-[22px] border border-dashed border-[#bfd0c3] bg-white/40 px-5 py-8">

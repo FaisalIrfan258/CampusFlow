@@ -39,7 +39,9 @@ export interface Database {
       };
       tasks: {
         Row: {
+          category: 'Academic' | 'Personal';
           completed_at: string | null;
+          course: string | null;
           created_at: string;
           description: string | null;
           due_at: string | null;
@@ -51,7 +53,9 @@ export interface Database {
           user_id: string;
         };
         Insert: {
+          category?: 'Academic' | 'Personal';
           completed_at?: string | null;
+          course?: string | null;
           created_at?: string;
           description?: string | null;
           due_at?: string | null;
@@ -63,7 +67,9 @@ export interface Database {
           user_id: string;
         };
         Update: {
+          category?: 'Academic' | 'Personal';
           completed_at?: string | null;
+          course?: string | null;
           description?: string | null;
           due_at?: string | null;
           priority?: 'high' | 'low' | 'medium';

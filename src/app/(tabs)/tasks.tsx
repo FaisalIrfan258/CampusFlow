@@ -1,5 +1,5 @@
-import { Link } from 'expo-router';
-import { Plus, Search } from 'lucide-react-native';
+import { Link, router } from 'expo-router';
+import { LogOut, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
@@ -8,7 +8,8 @@ import { TaskCard } from '@/components/features/task-card';
 import { TaskProgressCard } from '@/components/features/task-progress-card';
 import { Screen } from '@/components/ui/screen';
 import { colors } from '@/constants/theme';
-import { useTasksStore } from '@/store/tasks.store';
+import { useTasksStore } from '@/store/remote-tasks.store';
+import { useAuth } from '@/hooks/use-auth';
 import type { PlannerTaskCategory } from '@/types';
 
 type Filter = 'All' | PlannerTaskCategory;
@@ -16,6 +17,7 @@ const filters: Filter[] = ['All', 'Academic', 'Personal'];
 
 export default function TasksScreen() {
   const tasks = useTasksStore((state) => state.tasks);
+  const { signOut } = useAuth();
   const toggleTask = useTasksStore((state) => state.toggleTask);
   const [activeFilter, setActiveFilter] = useState<Filter>('All');
   const [query, setQuery] = useState('');
@@ -25,15 +27,17 @@ export default function TasksScreen() {
 
   const visibleTasks = useMemo(
     () =>
-      tasks.filter((task) => {
-        const matchesFilter =
-          activeFilter === 'All' || task.category === activeFilter;
-        const search = query.trim().toLowerCase();
-        const matchesQuery =
-          task.title.toLowerCase().includes(search) ||
-          task.course?.toLowerCase().includes(search);
-        return matchesFilter && matchesQuery;
-      }),
+      tasks
+        .filter((task) => {
+          const matchesFilter =
+            activeFilter === 'All' || task.category === activeFilter;
+          const search = query.trim().toLowerCase();
+          const matchesQuery =
+            task.title.toLowerCase().includes(search) ||
+            task.course?.toLowerCase().includes(search);
+          return matchesFilter && matchesQuery;
+        })
+        .sort((a, b) => Number(a.completed) - Number(b.completed)),
     [activeFilter, query, tasks],
   );
 
@@ -48,11 +52,20 @@ export default function TasksScreen() {
             Tasks
           </Text>
         </View>
-        <Link href="/add-task" asChild>
-          <Pressable className="h-12 w-12 items-center justify-center rounded-[18px] bg-brand-900 active:opacity-80">
-            <Plus color={colors.white} size={22} strokeWidth={2.5} />
+        <View className="flex-row gap-2">
+          <Pressable
+            accessibilityLabel="Sign out"
+            className="h-12 w-12 items-center justify-center rounded-[18px] bg-white"
+            onPress={() => void signOut()}
+          >
+            <LogOut color={colors.brand[800]} size={20} />
           </Pressable>
-        </Link>
+          <Link href="/add-task" asChild>
+            <Pressable className="h-12 w-12 items-center justify-center rounded-[18px] bg-brand-900 active:opacity-80">
+              <Plus color={colors.white} size={22} strokeWidth={2.5} />
+            </Pressable>
+          </Link>
+        </View>
       </View>
 
       <View className="mb-4 flex-row items-center rounded-[20px] bg-white px-4 py-1">
@@ -106,7 +119,14 @@ export default function TasksScreen() {
               </Text>
             </View>
             {groupTasks.map((task) => (
-              <TaskCard key={task.id} onToggle={toggleTask} task={task} />
+              <TaskCard
+                key={task.id}
+                onOpen={(id) =>
+                  router.push({ pathname: '/task/[id]', params: { id } })
+                }
+                onToggle={toggleTask}
+                task={task}
+              />
             ))}
           </View>
         );

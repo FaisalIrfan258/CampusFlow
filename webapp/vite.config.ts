@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  envPrefix: ['VITE_', 'PUBLIC_', 'EXPO_PUBLIC_'],
   plugins: [
     react(),
     VitePWA({

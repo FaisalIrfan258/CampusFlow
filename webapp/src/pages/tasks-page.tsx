@@ -5,7 +5,7 @@ import { AddTaskButton } from '@/components/add-task-button';
 import { ProgressCard } from '@/components/progress-card';
 import { TaskCard } from '@/components/task-card';
 import type { AppRoute } from '@/hooks/use-route';
-import { useTaskStore } from '@/store/tasks';
+import { useTaskStore } from '@/store/remote-tasks';
 import type { TaskCategory, TaskGroup } from '@/types/task';
 
 type Filter = 'All' | TaskCategory;
@@ -28,13 +28,21 @@ export function TasksPage({ navigate }: TasksPageProps) {
 
   const visible = useMemo(() => {
     const search = query.trim().toLowerCase();
-    return tasks.filter((task) => {
-      const matchesFilter = filter === 'All' || task.category === filter;
-      const matchesQuery =
-        task.title.toLowerCase().includes(search) ||
-        (task.course?.toLowerCase().includes(search) ?? false);
-      return matchesFilter && matchesQuery;
-    });
+    return tasks
+      .filter((task) => {
+        const matchesFilter = filter === 'All' || task.category === filter;
+        const matchesQuery =
+          task.title.toLowerCase().includes(search) ||
+          (task.course?.toLowerCase().includes(search) ?? false);
+        return matchesFilter && matchesQuery;
+      })
+      .sort((left, right) => {
+        if (left.completed !== right.completed) return left.completed ? 1 : -1;
+        if (left.dueAt && right.dueAt) {
+          return left.dueAt.localeCompare(right.dueAt);
+        }
+        return left.dueAt ? -1 : right.dueAt ? 1 : 0;
+      });
   }, [filter, query, tasks]);
 
   return (
@@ -104,7 +112,12 @@ export function TasksPage({ navigate }: TasksPageProps) {
               </div>
               <div className="task-list two-column-list">
                 {groupTasks.map((task) => (
-                  <TaskCard key={task.id} onToggle={toggleTask} task={task} />
+                  <TaskCard
+                    key={task.id}
+                    onOpen={(id) => navigate(`task/${id}`)}
+                    onToggle={toggleTask}
+                    task={task}
+                  />
                 ))}
               </div>
             </section>

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 
-export type AppRoute = 'dashboard' | 'tasks' | 'add-task';
+export type AppRoute = 'dashboard' | 'tasks' | 'add-task' | `task/${string}`;
 
 function routeFromHash(): AppRoute {
   const route = window.location.hash.replace('#/', '');
   if (route === 'tasks' || route === 'add-task') return route;
+  if (route.startsWith('task/') && route.length > 5) {
+    return route as `task/${string}`;
+  }
   return 'dashboard';
 }
 

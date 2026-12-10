@@ -4,7 +4,7 @@ import { AddTaskButton } from '@/components/add-task-button';
 import { OverviewCard } from '@/components/overview-card';
 import { TaskCard } from '@/components/task-card';
 import type { AppRoute } from '@/hooks/use-route';
-import { useTaskStore } from '@/store/tasks';
+import { useTaskStore } from '@/store/remote-tasks';
 import { formatToday } from '@/utils/date';
 
 interface DashboardPageProps {
@@ -80,7 +80,12 @@ export function DashboardPage({ navigate }: DashboardPageProps) {
         <div className="task-list two-column-list">
           {todayTasks.length ? (
             todayTasks.map((task) => (
-              <TaskCard key={task.id} onToggle={toggleTask} task={task} />
+              <TaskCard
+                key={task.id}
+                onOpen={(id) => navigate(`task/${id}`)}
+                onToggle={toggleTask}
+                task={task}
+              />
             ))
           ) : (
             <div className="empty-state">

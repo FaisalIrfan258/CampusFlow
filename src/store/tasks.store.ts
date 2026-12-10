@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { deviceStorage, localStorageKeys } from '@/lib/local-storage';
-import type { NewPlannerTask, PlannerTask } from '@/types';
+import type { NewPlannerTask, PlannerTask, PlannerTaskUpdate } from '@/types';
 
 const initialTasks: PlannerTask[] = [
   {
@@ -37,7 +37,7 @@ const initialTasks: PlannerTask[] = [
   {
     id: 'sprint-review',
     category: 'Academic',
-    course: 'Product Strategy · Team C',
+    course: 'Agile Project Management · Team C',
     due: 'Friday',
     priority: 'Medium',
     title: 'Prepare the sprint review deck',
@@ -48,8 +48,10 @@ const initialTasks: PlannerTask[] = [
 
 interface TasksState {
   addTask: (task: NewPlannerTask) => void;
+  deleteTask: (id: string) => void;
   tasks: PlannerTask[];
   toggleTask: (id: string) => void;
+  updateTask: (id: string, updates: PlannerTaskUpdate) => void;
 }
 
 function getLocalDateKey(date = new Date()) {
@@ -80,11 +82,26 @@ export const useTasksStore = create<TasksState>()(
             ...state.tasks,
           ],
         })),
+      deleteTask: (id) =>
+        set((state) => ({
+          tasks: state.tasks.filter((task) => task.id !== id),
+        })),
       toggleTask: (id) =>
         set((state) => ({
           tasks: state.tasks.map((task) =>
             task.id === id ? { ...task, completed: !task.completed } : task,
           ),
+        })),
+      updateTask: (id, updates) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) => {
+            if (task.id !== id) return task;
+            const updatedTask = { ...task, ...updates };
+            return {
+              ...updatedTask,
+              group: isDueToday(updatedTask) ? 'Today' : 'Up next',
+            };
+          }),
         })),
     }),
     {

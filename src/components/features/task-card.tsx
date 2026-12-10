@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Circle } from 'lucide-react-native';
+import { CalendarDays, Check, Circle, Pencil } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '@/constants/theme';
@@ -9,6 +9,7 @@ import type {
 } from '@/types';
 
 interface TaskCardProps {
+  onOpen: (id: string) => void;
   onToggle: (id: string) => void;
   task: PlannerTask;
 }
@@ -27,7 +28,7 @@ const priorityColors: Record<PlannerTaskPriority, string> = {
   Low: colors.brand[500],
 };
 
-export function TaskCard({ onToggle, task }: TaskCardProps) {
+export function TaskCard({ onOpen, onToggle, task }: TaskCardProps) {
   const categoryStyle = categoryStyles[task.category];
 
   return (
@@ -62,10 +63,16 @@ export function TaskCard({ onToggle, task }: TaskCardProps) {
         )}
       </Pressable>
 
-      <View className="flex-1">
+      <Pressable
+        accessibilityHint="Opens task details and editing"
+        accessibilityLabel={`View ${task.title}`}
+        accessibilityRole="button"
+        className="flex-1"
+        onPress={() => onOpen(task.id)}
+      >
         <View className="mb-2 flex-row items-start justify-between gap-3">
           <Text
-            className={`flex-1 font-bold text-[15px] leading-5 text-brand-900 ${task.completed ? 'line-through' : ''}`}
+            className={`flex-1 font-bold text-base leading-6 text-brand-900 ${task.completed ? 'line-through' : ''}`}
           >
             {task.title}
           </Text>
@@ -75,7 +82,7 @@ export function TaskCard({ onToggle, task }: TaskCardProps) {
           >
             <Text
               style={{ color: categoryStyle.foreground }}
-              className="font-semibold text-[10px]"
+              className="font-semibold text-xs"
             >
               {task.category}
             </Text>
@@ -83,7 +90,7 @@ export function TaskCard({ onToggle, task }: TaskCardProps) {
         </View>
 
         {task.course ? (
-          <Text className="mb-3 font-medium text-xs text-[#7b8980]">
+          <Text className="mb-3 font-medium text-sm text-[#68776e]">
             {task.course}
           </Text>
         ) : null}
@@ -94,18 +101,22 @@ export function TaskCard({ onToggle, task }: TaskCardProps) {
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: priorityColors[task.priority] }}
             />
-            <Text className="font-medium text-[11px] text-[#7b8980]">
+            <Text className="font-medium text-xs text-[#68776e]">
               {task.priority} priority
             </Text>
           </View>
           <View className="flex-row items-center gap-1.5">
             <CalendarDays color={colors.muted} size={13} strokeWidth={2} />
-            <Text className="font-semibold text-[11px] text-[#65736a]">
+            <Text className="font-semibold text-xs text-[#65736a]">
               {task.due}
             </Text>
           </View>
+          <View className="ml-auto flex-row items-center gap-1.5">
+            <Pencil color={colors.brand[700]} size={13} strokeWidth={2.2} />
+            <Text className="font-bold text-xs text-brand-700">View</Text>
+          </View>
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 }

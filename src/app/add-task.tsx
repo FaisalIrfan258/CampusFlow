@@ -20,7 +20,7 @@ import {
 } from '@/components/features/deadline-picker';
 import { ChoicePill } from '@/components/ui/choice-pill';
 import { colors } from '@/constants/theme';
-import { useTasksStore } from '@/store/tasks.store';
+import { useTasksStore } from '@/store/remote-tasks.store';
 import type { PlannerTaskCategory, PlannerTaskPriority } from '@/types';
 
 const taskSchema = z
@@ -48,6 +48,18 @@ const taskSchema = z
 
 type TaskFormValues = z.infer<typeof taskSchema>;
 
+function presetDeadline(
+  preset: Exclude<TaskFormValues['duePreset'], 'Custom'>,
+) {
+  const date = new Date();
+  date.setHours(17, 0, 0, 0);
+  if (preset === 'Tomorrow') date.setDate(date.getDate() + 1);
+  if (preset === 'Friday')
+    date.setDate(date.getDate() + ((5 - date.getDay() + 7) % 7 || 7));
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function AddTaskScreen() {
   const addTask = useTasksStore((state) => state.addTask);
   const {
@@ -73,7 +85,7 @@ export default function AddTaskScreen() {
       ...values,
       course: values.course.trim() || undefined,
       due: duePreset === 'Custom' ? formatDeadline(customDue) : duePreset,
-      dueAt: duePreset === 'Custom' ? customDue : undefined,
+      dueAt: duePreset === 'Custom' ? customDue : presetDeadline(duePreset),
       title: values.title.trim(),
     });
     router.replace('/(tabs)/tasks');
